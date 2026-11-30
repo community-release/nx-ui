@@ -41,15 +41,15 @@ describe('radio component', async () => {
 		components: {
 			'ui-radio': C
 		},
-		data() {
+		setup() {
 			return {
 				radio1,
 				radio2,
 				radio3,
-				selectedValue: selected.value,
-				haveError: true
-			}
-		}
+				selectedValue: ref(selected.value),
+				haveError: ref(true),
+			};
+		},
 	});
 	const compositionWrapper = mount(compositionComponent);
 
