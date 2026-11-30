@@ -1,6 +1,46 @@
 # Changelog
 
 
+## v0.1.0
+
+[compare changes](https://github.com/community-release/nx-ui/compare/v0.0.93...v0.1.0)
+
+### 🚀 Enhancements
+
+- **docs:** Add page toc menu and widen layout ([b49250e](https://github.com/community-release/nx-ui/commit/b49250e))
+- **docs:** Redesign layout with search, api tables and guide pages ([f0ab8e0](https://github.com/community-release/nx-ui/commit/f0ab8e0))
+- **docs:** Replace logo with nx-ui wordmark ([5cfe85e](https://github.com/community-release/nx-ui/commit/5cfe85e))
+
+### 💅 Refactors
+
+- **grid:** Migrate to script setup and remove resize listeners on unmount ([8fd2522](https://github.com/community-release/nx-ui/commit/8fd2522))
+- **impulse-indicator:** Migrate to script setup and use event target from options ([1899225](https://github.com/community-release/nx-ui/commit/1899225))
+
+### 📦 Build
+
+- ⚠️  Move vue and pinia to peer deps, upgrade to nuxt 4, ol 10 and pnpm 11 ([41923a2](https://github.com/community-release/nx-ui/commit/41923a2))
+
+### 🏡 Chore
+
+- Merge branch 'main' of https://github.com/community-release/nx-ui ([3e9908d](https://github.com/community-release/nx-ui/commit/3e9908d))
+- **docs:** Disable vue options api ([ec3fc41](https://github.com/community-release/nx-ui/commit/ec3fc41))
+
+### ✅ Tests
+
+- **radio:** Replace options api wrapper with setup ([0ba5337](https://github.com/community-release/nx-ui/commit/0ba5337))
+
+### 🤖 CI
+
+- Switched trigger from stage to main ([86133ad](https://github.com/community-release/nx-ui/commit/86133ad))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️  Move vue and pinia to peer deps, upgrade to nuxt 4, ol 10 and pnpm 11 ([41923a2](https://github.com/community-release/nx-ui/commit/41923a2))
+
+### ❤️ Contributors
+
+- Pavels Sokolovs <pavels.sokolovs@repharm.lv>
+
 ## v0.0.93
 
 [compare changes](https://github.com/community-release/nx-ui/compare/v0.0.92...v0.0.93)
