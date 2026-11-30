@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils'
 import C from '../../src/runtime/components/grid.vue';
 
@@ -48,5 +48,22 @@ describe('grid component', async () => {
 
 	test('textAlign', async () => {
 		expect(html, 'textAlign is not set').toContain('tag-text-center');
+	});
+
+	test('removes window listeners on unmount', async () => {
+		const addSpy = vi.spyOn(window, 'addEventListener');
+		const removeSpy = vi.spyOn(window, 'removeEventListener');
+		const wrapper = mount(C);
+		const added = addSpy.mock.calls.filter(([type]) => type === 'resize').map(([, fn]) => fn);
+
+		wrapper.unmount();
+
+		const removed = removeSpy.mock.calls.filter(([type]) => type === 'resize').map(([, fn]) => fn);
+
+		expect(added.length, 'resize listener is not added').toBe(1);
+		expect(removed, 'resize listener is not removed').toContain(added[0]);
+
+		addSpy.mockRestore();
+		removeSpy.mockRestore();
 	});
 });

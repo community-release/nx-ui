@@ -4,150 +4,110 @@
 	</section>
 </template>
 
-<script>
-export default {
-	// Data
-	props: {
+<script setup>
+// Imports
+	import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+
+// Data
+	const props = defineProps({
 		textAlign: {
 			type: String,
-			default: 'left'
+			default: 'left',
 		},
 		gap: {
 			type: [String, Object],
-			default: 'var(--ui-space-m)'
+			default: 'var(--ui-space-m)',
 		},
 		gridTemplateColumns: {
 			type: [String, Object],
-			default: ''
+			default: '',
 		},
 		gapTop: {
 			type: [Boolean, String],
-			default: false
+			default: false,
 		},
 		gapBottom: {
 			type: [Boolean, String],
-			default: false
+			default: false,
 		},
-	},
-	data: function () {
-		return {
-			timeout: null,
-			windowWidth: 999999
-		};
-	},
-	computed: {
-		getClasses() {
-			let r = [
-				'tag-text-' + this.textAlign
-			];
+	});
 
-			return r;
-		},
-		getStyle() {
-			let r = {};
-			let padding = this.computedGap.split(' ');
-			let paddingTop = padding[0];
-			let paddingBottom = padding[0];
+	const windowWidth = ref(999999);
+	let timeout = null;
 
-			r['grid-gap'] = this.computedGap;
+// Computed
+	const computedGap = computed(() => resolveBreakpoint(props.gap));
+	const computedGridTemplateColumns = computed(() => resolveBreakpoint(props.gridTemplateColumns));
 
-			if (this.computedGridTemplateColumns) {
-				r['grid-template-columns'] = this.computedGridTemplateColumns;
-			}
+	const getClasses = computed(() => [
+		'tag-text-' + props.textAlign,
+	]);
 
-			if (this.gapTop === true)
-				r['padding-top'] = paddingTop;
+	const getStyle = computed(() => {
+		const r = {};
+		const padding = computedGap.value.split(' ')[0];
 
-			if (this.gapBottom === true)
-				r['padding-bottom'] = paddingBottom;
+		r['grid-gap'] = computedGap.value;
 
-			return r;
-		},
-		computedItemMaxWidth() {
-			return parseInt(this.itemMaxWidth);
-		},
-		computedGridTemplateColumns() {
-			if (typeof this.gridTemplateColumns == 'object') {
-				let result = 'default';
-				let ar = [];
+		if (computedGridTemplateColumns.value) {
+			r['grid-template-columns'] = computedGridTemplateColumns.value;
+		}
 
-				for (let key in this.gridTemplateColumns) {
-					if (key !== 'default') {
-						ar.push(key >> 0);
-					}
-				}
+		if (props.gapTop === true) {
+			r['padding-top'] = padding;
+		}
 
-				if (ar.length) {
-					ar = ar.sort((a, b) => a - b);
+		if (props.gapBottom === true) {
+			r['padding-bottom'] = padding;
+		}
 
-					for (let i = 0; i < ar.length; i++) {
-						if (this.windowWidth < ar[i]) {
-							result = ar[i] + '';
-							break;
-						}
-					}
-				}
+		return r;
+	});
 
-				return this.gridTemplateColumns[result];
-			}
+// Methods
+	/**
+	 * Pick value for current window width from object like { default: '1fr', 768: '1fr 1fr' }
+	 * @param {string|object} value
+	 * @returns {string}
+	 */
+	function resolveBreakpoint(value) {
+		if (typeof value !== 'object' || value === null) {
+			return value;
+		}
 
-			return this.gridTemplateColumns;
-		},
-		computedGap() {
-			if (typeof this.gap == 'object') {
-				let result = 'default';
-				let ar = [];
+		const breakpoints = Object.keys(value)
+			.filter(key => key !== 'default')
+			.map(key => key >> 0)
+			.sort((a, b) => a - b);
 
-				for (let key in this.gap) {
-					if (key !== 'default') {
-						ar.push(key >> 0);
-					}
-				}
+		const breakpoint = breakpoints.find(width => windowWidth.value < width);
 
-				if (ar.length) {
-					ar = ar.sort((a, b) => a - b);
+		return value[breakpoint === undefined ? 'default' : breakpoint + ''];
+	}
 
-					for (let i = 0; i < ar.length; i++) {
-						if (this.windowWidth < ar[i]) {
-							result = ar[i] + '';
-							break;
-						}
-					}
-				}
+	function handleResize() {
+		clearTimeout(timeout);
+		timeout = setTimeout(onResize, 250);
+	}
 
-				return this.gap[result];
-			}
+	function onResize() {
+		windowWidth.value = window.innerWidth;
+	}
 
-			return this.gap;
-		},
-	},
+// Hooks
+	onMounted(() => {
+		handleResize();
 
-	// Methods
-	methods: {
-		handleResize() {
-			clearTimeout(this.timeout);
-			this.timeout = setTimeout(this.onResize.bind(this), 250);
-		},
-		onResize() {
-			this.windowWidth = window.innerWidth;
-		},
-	},
+		window.addEventListener('resize', handleResize);
+		window.addEventListener('orientationchange', handleResize);
+	});
 
-	// Hooks
-	mounted() {
-		this.$nextTick(() => {
-			this.handleResize();
+	onBeforeUnmount(() => {
+		clearTimeout(timeout);
 
-			window.addEventListener('resize', this.handleResize);
-			window.addEventListener('orientationchange', this.handleResize);
-		});
-	},
-
-	beforeDestroy() {
-		window.removeEventListener('resize', this.handleResize);
-		window.removeEventListener('orientationchange', this.handleResize);
-	},
-}
+		window.removeEventListener('resize', handleResize);
+		window.removeEventListener('orientationchange', handleResize);
+	});
 </script>
 
 <style lang="less">
