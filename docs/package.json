@@ -4,6 +4,7 @@
 	"description": "Nuxt 3 template",
 	"author": "Pavel Sokolov",
 	"private": true,
+	"type": "module",
 	"scripts": {
 		"build": "cross-env NODE_ENV=dev node ./tools/before-start.js && nuxt build --port=7012",
 		"build:production": "cross-env NODE_ENV=production node ./tools/before-start.js && nuxt build --port=7012",
@@ -16,22 +17,21 @@
 		"ic:generate": "node ./tools/generate-icon-font.js"
 	},
 	"devDependencies": {
-		"@nuxtjs/color-mode": "^3.5.2",
-		"@nuxtjs/i18n": "^9.2.0",
-		"@unocss/nuxt": "^66.4.1",
-		"@unocss/preset-mini": "^66.4.1",
-		"less": "^3.9.0",
-		"less-loader": "^5.0.0",
-		"nuxt": "^3.15.4",
-		"nuxt-shiki": "^0.3.0",
-		"unocss": "^66.4.1",
+		"@nuxtjs/color-mode": "^4.1.0",
+		"@nuxtjs/i18n": "^10.7.0",
+		"@unocss/nuxt": "^66.13.0",
+		"@unocss/preset-mini": "^66.13.0",
+		"less": "^4.9.1",
+		"nuxt": "^4.7.0",
+		"nuxt-shiki": "^0.3.2",
+		"unocss": "^66.13.0",
 		"vite-raw-plugin": "^1.0.2",
 		"vue-docgen-api": "^4.79.2"
 	},
 	"dependencies": {
-		"@pinia/nuxt": "^0.10.1",
-		"cross-env": "^7.0.3",
-		"pinia": "^3.0.1",
+		"@pinia/nuxt": "^1.0.3",
+		"cross-env": "^10.1.0",
+		"pinia": "^4.1.0",
 		"svgtofont": "^4.2.0",
 		"vue-code-highlight": "^0.7.8"
 	}

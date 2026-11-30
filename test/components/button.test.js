@@ -2,18 +2,18 @@ import { describe, test, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils'
 import C from '../../src/runtime/components/button/index.vue';
 
+vi.mock('vue-router', () => {
+	return {
+		useRouter() {
+			return {
+				push: () => {},
+			};
+		},
+	};
+});
+
 describe('button component', async () => {
 	const text = 'hello world';
-
-	vi.mock('vue-router', () => {
-		return {
-			useRouter() {
-				return {
-					push: () => {}
-				};
-			}
-		};
-	});
 
 	const wrapper = mount(C, {
 		slots: {

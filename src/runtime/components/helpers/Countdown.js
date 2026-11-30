@@ -11,6 +11,7 @@ c.onFinish = function() {
 
 c.start();
 */
+/** @type {new (secondsLeft: number, totalSeconds?: number | null) => any} */
 var Countdown = function( secondsLeft, totalSeconds ){
 		
 	this.timer			= null;

@@ -3,17 +3,17 @@ import { mount } from '@vue/test-utils'
 import C from '../../src/runtime/components/map/zoom.vue';
 import UiButton from '../../src/runtime/components/button/index.vue';
 
-describe('map zoom component', async () => {
-	vi.mock('vue-router', () => {
-		return {
-			useRouter() {
-				return {
-					push: () => {}
-				};
-			}
-		};
-	});
+vi.mock('vue-router', () => {
+	return {
+		useRouter() {
+			return {
+				push: () => {},
+			};
+		},
+	};
+});
 
+describe('map zoom component', async () => {
 	const store = {
 		zoomIn: vi.fn(),
 		zoomOut: vi.fn(),

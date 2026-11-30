@@ -27,7 +27,7 @@ steps:
   # Install pnpm
   - script: |
       corepack enable
-      corepack prepare pnpm@10.14.0 --activate
+      corepack prepare pnpm@11.25.0 --activate
     displayName: 'Install pnpm using corepack'
 
   # Setup pnpm
