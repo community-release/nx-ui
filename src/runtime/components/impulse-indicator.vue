@@ -17,78 +17,75 @@
 	</div>
 </template>
 
-<script>
-export default {
-	name: 'impulse-indicator',
-	
-	// Data
-	props: {
+<script setup>
+// Imports
+	import { ref, watch, onBeforeUnmount } from 'vue';
+
+// Data
+	const props = defineProps({
 		impulse: {
 			type: [Object, Boolean],
-			default: false
+			default: false,
+		},
+	});
+
+	const emit = defineEmits(['update:impulse']);
+
+	const impulseArray = ref([]);
+	const timeouts = new Set();
+
+// Watch
+	watch(() => props.impulse, (options) => {
+		if (options) {
+			emit('update:impulse', false);
+			addImpulse(options);
 		}
-	},
-	data() {
-		return {
-			impulseArray: []
-		};
-	},
-	watch: {
-		impulse(options) {
-			if (options) {
-				this.$emit('update:impulse', false);
-				this.addImpulse(options);
-			}
+	});
+
+// Methods
+	/**
+	 * Add css unit if value has none
+	 * @param {number|string} value
+	 * @returns {string}
+	 */
+	function toCssSize(value) {
+		const s = value.toString();
+
+		return (s.indexOf('px') === -1 && s.indexOf('%') === -1) ? s + 'px' : s;
+	}
+
+	function addImpulse(impulse) {
+		const id = Math.random().toString(36).slice(2, 11);
+		const options = Object.assign({
+			background: '#000',
+		}, impulse, { id });
+
+		if ('event' in options) {
+			const target = ('target' in options) ? options.target : options.event.target;
+			const rect = target.getBoundingClientRect();
+
+			options.left = options.event.clientX - rect.left;
+			options.top = options.event.clientY - rect.top;
 		}
-	},
-	
-	// Methods
-	methods: {
-		addImpulse(options) {
-			let id = Math.random().toString(36).substr(2, 9);
 
-			options = Object.assign({
-				background: '#000'
-			}, options);
+		options.left = toCssSize(options.left);
+		options.top = toCssSize(options.top);
 
-			options.id = id;
+		impulseArray.value.push(options);
 
-			if ('event' in options) {
-				let target = ('target' in options) ? options.target : event.target;
-				let rect = target.getBoundingClientRect();
+		const timeout = setTimeout(() => {
+			timeouts.delete(timeout);
+			impulseArray.value = impulseArray.value.filter(item => item.id !== id);
+		}, 2000);
 
-				options.left = options.event.clientX - rect.left;
-				options.top = options.event.clientY - rect.top;
-			}
+		timeouts.add(timeout);
+	}
 
-			const sLeft = options.left.toString();
-			const sTop = options.top.toString();
-
-			if (sLeft.indexOf('px') == -1 && sLeft.indexOf('%') == -1) {
-				options.left = options.left + 'px';
-			}
-
-			if (sTop.indexOf('px') == -1 && sTop.indexOf('%') == -1) {
-				options.top = options.top + 'px';
-			}
-
-			this.impulseArray.push(options);
-
-			setTimeout(() => {
-				for (let i=0, item; i < this.impulseArray.length; i++) {
-					item = this.impulseArray[i];
-
-					if (item.id === id) this.impulseArray.splice(i--, 1);
-				}
-			}, 2000);
-		}
-	},
-	
-	// Hooks
-	mounted() {
-		
-	},
-}
+// Hooks
+	onBeforeUnmount(() => {
+		timeouts.forEach(clearTimeout);
+		timeouts.clear();
+	});
 </script>
 
 <style lang="less">
