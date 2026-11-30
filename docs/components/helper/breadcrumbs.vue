@@ -16,12 +16,6 @@
 	</section>
 </template>
 
-<script>
-export default {
-	name: 'component-bar-breadcrumbs',
-}
-</script>
-
 <style lang="less">
 .component-bar-breadcrumbs {
 	position: relative;

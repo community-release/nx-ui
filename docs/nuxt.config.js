@@ -84,6 +84,9 @@ export default defineNuxtConfig({
 	css: ['~/assets/styles/index.less'],
 
 	vite: {
+		define: {
+			__VUE_OPTIONS_API__: 'false',
+		},
 		css: {
 			preprocessorOptions: {
 				less: {
