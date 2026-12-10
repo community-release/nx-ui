@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.1.1
+
+[compare changes](https://github.com/community-release/nx-ui/compare/v0.1.0...v0.1.1)
+
+### 🩹 Fixes
+
+- **map:** Redraw markers on a new markers list and preload marker icons ([2052b55](https://github.com/community-release/nx-ui/commit/2052b55))
+
+### ❤️ Contributors
+
+- Pavels Sokolovs <pavels.sokolovs@repharm.lv>
+
 ## v0.1.0
 
 [compare changes](https://github.com/community-release/nx-ui/compare/v0.0.93...v0.1.0)
