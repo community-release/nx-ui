@@ -125,6 +125,11 @@ store.clusterMinDistance = props.clusterMinDistance;
 store.clusterDistance = props.clusterDistance;
 store.tilesStyle = props.tilesStyle;
 
+// New markers list redraws markers, the map and its view stay
+watch(() => props.markers, (v) => {
+	store.setMarkers(v);
+});
+
 watch(() => props.disabledMarkers, (v) => {
 	store.setDisabledMarkers(v);
 }, {immediate: true});

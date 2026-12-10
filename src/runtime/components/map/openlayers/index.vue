@@ -57,7 +57,11 @@
 	let initialized = false;
 	let features = [];
 	let cluster = null;
+	let markersSource = null;
 	let userPositionMarker = null;
+
+	// Marker styles: base ones by state (default, active, disabled), own icons by src, clusters by size
+	const styleCache = {};
 
 	// Store of this map instance, provided by ui-map
 	const store = inject(MAP_STORE_KEY);
@@ -90,6 +94,19 @@
 
 	watch(() => disabledMarkers.value, (v) => {
 		redrawMarkers();
+	});
+
+	// New markers list: features are replaced, the map and its view stay
+	watch(markers, () => {
+		if (!markersSource) return;
+
+		cacheMarkerStyles();
+		features = createMarkers();
+		markersSource.clear(true);
+		markersSource.addFeatures(features);
+
+		// Selected marker that is not in the new list is dropped
+		if (selectedMarker.value && !getMarkerData(selectedMarker.value.id)) store.setSelectedMarker(null);
 	});
 
 	// Watch coord or zoom change
@@ -179,42 +196,50 @@
 	}
 
 	/**
+	 * Create icon style. Open Layers loads an icon only when it is drawn for the first time and draws
+	 * nothing in that frame, so the marker blinks when it gets an icon not shown before (the active one
+	 * on click). The icon is loaded at once instead
+	 * @param {string} src - icon url
+	 * @returns {Style}
+	 */
+	function createIconStyle(src) {
+		const style = new Style({ image: new Icon({ src }) });
+
+		style.getImage().load();
+
+		return style;
+	}
+
+	/** Cache styles of markers own icons */
+	function cacheMarkerStyles() {
+		for (let item of markers.value) {
+			for (let src of [item?.marker, item?.markerActive, item?.markerDisabled]) {
+				if (src && !(src in styleCache)) styleCache[src] = createIconStyle(src);
+			}
+		}
+	}
+
+	/**
 	 * Create cluster
 	 * @property {array} - features array (markers)
 	 * @returns {VectorLayer} - Open Layers VectorLayer that work as cluster
 	 */
 	function createCluster(features) {
+		markersSource = new VectorSource({
+			features // Markers
+		});
+
 		const clusterSource = new Cluster({
 			minDistance: clusterMinDistance.value,
 			distance: clusterDistance.value,
-			source: new VectorSource({
-				features // Markers
-			})
+			source: markersSource
 		});
-
-		const styleCache = {};
 
 		// Cache markers
 		if (markerImage.value) {
-			styleCache.default = new Style({
-				image: new Icon({ src: markerImage.value })
-			});
-
-			if (markerActiveImage.value) {
-				styleCache.active = new Style({
-					image: new Icon({ src: markerActiveImage.value })
-				});
-			} else {
-				styleCache.active = styleCache.default;
-			}
-
-			if (markerDisabledImage.value) {
-				styleCache.disabled = new Style({
-					image: new Icon({ src: markerDisabledImage.value })
-				});
-			} else {
-				styleCache.disabled = styleCache.default;
-			}
+			styleCache.default = createIconStyle(markerImage.value);
+			styleCache.active = markerActiveImage.value ? createIconStyle(markerActiveImage.value) : styleCache.default;
+			styleCache.disabled = markerDisabledImage.value ? createIconStyle(markerDisabledImage.value) : styleCache.default;
 		} else {
 			styleCache.default = new Style({
 				image: new CircleStyle({
@@ -236,17 +261,7 @@
 			});
 		}
 
-		// Iterate all markers
-		for (let item of markers.value) {
-			if (item?.marker && !(item.marker in styleCache))
-				styleCache[item.marker] = new Style({ image: new Icon({ src: item.marker }) });
-
-			if (item?.markerActive && !(item.markerActive in styleCache))
-				styleCache[item.markerActive] = new Style({ image: new Icon({ src: item.markerActive }) });
-
-			if (item?.markerDisabled && !(item.markerDisabled in styleCache))
-				styleCache[item.markerDisabled] = new Style({ image: new Icon({ src: item.markerDisabled }) });
-		}
+		cacheMarkerStyles();
 
 		// Markers style function
 		function style(feature) {
